@@ -1,0 +1,15 @@
+{
+  "name": "concepts",
+  "private": true,
+  "version": "2.0.0",
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p ${CONCEPTS_PORT:-8765}",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p ${CONCEPTS_PORT:-8765}"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

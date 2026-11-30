@@ -1,0 +1,13 @@
+[Unit]
+Description=Local concept mapping tool
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/concepts
+Environment=PORT=8765
+ExecStart=%h/.nvm/versions/node/v24.13.0/bin/node %h/concepts/node_modules/next/dist/bin/next start -H 127.0.0.1
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

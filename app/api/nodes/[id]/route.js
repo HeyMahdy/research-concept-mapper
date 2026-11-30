@@ -1,0 +1,6 @@
+import db, { InputError, jsonError, nodeInput, pageIdFrom } from "../../../../lib/db";
+export const runtime = "nodejs";
+const idOf = (p) => Number(p.id);
+function parseNode(r) { const { page_id, ...node } = r; return { ...node, highlights: JSON.parse(r.highlights || "[]") }; }
+export async function PATCH(request, { params }) { try { const pageId=pageIdFrom(request),id=idOf(await params), input=nodeInput(await request.json()); if (!db.prepare("SELECT 1 FROM nodes WHERE id=? AND page_id=?").get(id,pageId)) throw new InputError("node not found",404); const keys=Object.keys(input); db.prepare(`UPDATE nodes SET ${keys.map(k=>`${k}=?`).join(",")} WHERE id=? AND page_id=?`).run(...keys.map(k=>input[k]),id,pageId); return Response.json(parseNode(db.prepare("SELECT * FROM nodes WHERE id=?").get(id))); } catch(e){ if(e instanceof SyntaxError)e=Object.assign(new Error("malformed JSON"),{status:400}); return jsonError(e); } }
+export async function DELETE(request,{params}) { try { const pageId=pageIdFrom(request),id=idOf(await params),r=db.prepare("DELETE FROM nodes WHERE id=? AND page_id=?").run(id,pageId); if(!r.changes)throw new InputError("node not found",404); return Response.json({deleted:true}); } catch(e){ return jsonError(e); } }

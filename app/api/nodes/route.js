@@ -1,0 +1,4 @@
+import db, { jsonError, nodeInput, pageIdFrom } from "../../../lib/db";
+export const runtime = "nodejs";
+function parseNode(r) { const { page_id, ...node } = r; return { ...node, highlights: JSON.parse(r.highlights || "[]") }; }
+export async function POST(request) { try { const pageId=pageIdFrom(request),input = nodeInput(await request.json(), true); const n = { summary: "", notes: "", kind: "concept", x: null, y: null, width: null, height: null, highlights: "[]", ...input }; const r = db.prepare("INSERT INTO nodes(label,summary,notes,kind,x,y,width,height,highlights,page_id) VALUES(?,?,?,?,?,?,?,?,?,?)").run(n.label,n.summary,n.notes,n.kind,n.x,n.y,n.width,n.height,n.highlights,pageId); return Response.json(parseNode(db.prepare("SELECT * FROM nodes WHERE id=?").get(r.lastInsertRowid)), { status: 201 }); } catch (e) { if (e instanceof SyntaxError) e = Object.assign(new Error("malformed JSON"), { status: 400 }); return jsonError(e); } }
